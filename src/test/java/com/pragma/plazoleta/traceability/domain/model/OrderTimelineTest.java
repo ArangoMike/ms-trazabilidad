@@ -4,7 +4,7 @@ import com.pragma.plazoleta.traceability.domain.exception.InvalidOrderTraceExcep
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,14 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OrderTimelineTest {
 
-    private static final LocalDateTime CREATED = LocalDateTime.of(2026, 12, 19, 12, 0);
+    private static final Instant CREATED = Instant.parse("2026-12-19T17:00:00Z");
 
     @Test
     void from_sortsChronologicallyAndComputesTimeInEachStatus() {
-        OrderTrace delivered = trace(OrderStatus.READY, OrderStatus.DELIVERED, CREATED.plusMinutes(40));
+        OrderTrace delivered = trace(OrderStatus.READY, OrderStatus.DELIVERED, CREATED.plus(Duration.ofMinutes(40)));
         OrderTrace pending = trace(null, OrderStatus.PENDING, CREATED);
-        OrderTrace ready = trace(OrderStatus.IN_PREPARATION, OrderStatus.READY, CREATED.plusMinutes(30));
-        OrderTrace inPreparation = trace(OrderStatus.PENDING, OrderStatus.IN_PREPARATION, CREATED.plusMinutes(5));
+        OrderTrace ready = trace(OrderStatus.IN_PREPARATION, OrderStatus.READY, CREATED.plus(Duration.ofMinutes(30)));
+        OrderTrace inPreparation = trace(OrderStatus.PENDING, OrderStatus.IN_PREPARATION, CREATED.plus(Duration.ofMinutes(5)));
 
         List<TraceEntry> entries = OrderTimeline.from(List.of(delivered, pending, ready, inPreparation));
 
@@ -56,7 +56,7 @@ class OrderTimelineTest {
         assertFalse(trace.belongsTo(8L));
     }
 
-    private OrderTrace trace(OrderStatus previous, OrderStatus next, LocalDateTime at) {
+    private OrderTrace trace(OrderStatus previous, OrderStatus next, Instant at) {
         return new OrderTrace(null, 1L, 7L, 10L, 15L, previous, next, at);
     }
 }

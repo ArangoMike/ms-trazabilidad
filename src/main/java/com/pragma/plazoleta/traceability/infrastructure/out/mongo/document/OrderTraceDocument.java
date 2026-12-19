@@ -8,7 +8,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -24,5 +24,5 @@ public class OrderTraceDocument {
     private Long employeeId;
     private OrderStatus previousStatus;
     private OrderStatus newStatus;
-    private LocalDateTime changedAt;
+    private Instant changedAt;
 }

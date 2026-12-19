@@ -9,7 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.when;
@@ -25,7 +25,7 @@ class RegisterOrderTraceUseCaseTest {
     @Test
     void registerTrace_savesTheTrace() {
         OrderTrace trace = new OrderTrace(null, 1L, 7L, 10L, 15L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION,
-                LocalDateTime.of(2026, 12, 19, 12, 0));
+                Instant.parse("2026-12-19T17:00:00Z"));
         OrderTrace saved = new OrderTrace("abc", 1L, 7L, 10L, 15L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION,
                 trace.changedAt());
         when(orderTracePersistencePort.save(trace)).thenReturn(saved);

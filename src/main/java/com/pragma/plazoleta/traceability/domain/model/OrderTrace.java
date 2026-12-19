@@ -2,7 +2,7 @@ package com.pragma.plazoleta.traceability.domain.model;
 
 import com.pragma.plazoleta.traceability.domain.exception.InvalidOrderTraceException;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record OrderTrace(
         String id,
@@ -12,7 +12,7 @@ public record OrderTrace(
         Long employeeId,
         OrderStatus previousStatus,
         OrderStatus newStatus,
-        LocalDateTime changedAt
+        Instant changedAt
 ) {
     public OrderTrace {
         if (orderId == null || customerId == null || restaurantId == null

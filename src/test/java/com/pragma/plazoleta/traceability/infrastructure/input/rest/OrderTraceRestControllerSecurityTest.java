@@ -15,7 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -38,7 +38,7 @@ class OrderTraceRestControllerSecurityTest {
             {
               "orderId": 1, "customerId": 7, "restaurantId": 10, "employeeId": 15,
               "previousStatus": "PENDING", "newStatus": "IN_PREPARATION",
-              "changedAt": "2026-12-19T12:05:00"
+              "changedAt": "2026-12-19T17:05:00Z"
             }
             """;
 
@@ -72,14 +72,14 @@ class OrderTraceRestControllerSecurityTest {
     void registerTrace_withCustomerRoleAndNoPreviousStatus_returns201() throws Exception {
         register("ROLE_CUSTOMER", """
                 { "orderId": 1, "customerId": 7, "restaurantId": 10,
-                  "newStatus": "PENDING", "changedAt": "2026-12-19T12:00:00" }
+                  "newStatus": "PENDING", "changedAt": "2026-12-19T17:00:00Z" }
                 """).andExpect(status().isCreated());
     }
 
     @Test
     void registerTrace_withoutNewStatus_returns400() throws Exception {
         register("ROLE_EMPLOYEE", """
-                { "orderId": 1, "customerId": 7, "restaurantId": 10, "changedAt": "2026-12-19T12:00:00" }
+                { "orderId": 1, "customerId": 7, "restaurantId": 10, "changedAt": "2026-12-19T17:00:00Z" }
                 """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.newStatus").exists());
 
         verify(orderTraceHandler, never()).registerTrace(any());
@@ -104,12 +104,13 @@ class OrderTraceRestControllerSecurityTest {
     @Test
     void getOrderTraceability_ofOwnOrder_returns200WithEntries() throws Exception {
         when(orderTraceHandler.getOrderTraceability(1L)).thenReturn(List.of(
-                new OrderTraceResponseDto(null, "PENDING", LocalDateTime.of(2026, 12, 19, 12, 0), null, "PT5M"),
-                new OrderTraceResponseDto("PENDING", "IN_PREPARATION", LocalDateTime.of(2026, 12, 19, 12, 5), 15L, null)));
+                new OrderTraceResponseDto(null, "PENDING", Instant.parse("2026-12-19T17:00:00Z"), null, "PT5M"),
+                new OrderTraceResponseDto("PENDING", "IN_PREPARATION", Instant.parse("2026-12-19T17:05:00Z"), 15L, null)));
 
         consult("ROLE_CUSTOMER", 1L)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].newStatus").value("PENDING"))
+                .andExpect(jsonPath("$[0].changedAt").value("2026-12-19T17:00:00Z"))
                 .andExpect(jsonPath("$[0].durationInStatus").value("PT5M"))
                 .andExpect(jsonPath("$[1].employeeId").value(15));
     }

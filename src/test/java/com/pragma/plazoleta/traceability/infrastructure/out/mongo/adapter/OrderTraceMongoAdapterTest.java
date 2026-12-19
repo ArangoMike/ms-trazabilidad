@@ -13,7 +13,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OrderTraceMongoAdapterTest {
 
-    private static final LocalDateTime AT = LocalDateTime.of(2026, 12, 19, 12, 0);
+    private static final Instant AT = Instant.parse("2026-12-19T17:00:00Z");
 
     @Mock
     private IOrderTraceRepository orderTraceRepository;
@@ -56,7 +57,7 @@ class OrderTraceMongoAdapterTest {
     @Test
     void findByOrderId_returnsTheTracesInRepositoryOrder() {
         OrderTraceDocument first = document(OrderStatus.PENDING, AT);
-        OrderTraceDocument second = document(OrderStatus.CANCELLED, AT.plusMinutes(2));
+        OrderTraceDocument second = document(OrderStatus.CANCELLED, AT.plus(Duration.ofMinutes(2)));
         when(orderTraceRepository.findByOrderIdOrderByChangedAtAsc(1L)).thenReturn(List.of(first, second));
 
         List<OrderTrace> traces = adapter.findByOrderId(1L);
@@ -65,7 +66,7 @@ class OrderTraceMongoAdapterTest {
                 traces.stream().map(OrderTrace::newStatus).toList());
     }
 
-    private OrderTraceDocument document(OrderStatus status, LocalDateTime at) {
+    private OrderTraceDocument document(OrderStatus status, Instant at) {
         OrderTraceDocument document = new OrderTraceDocument();
         document.setOrderId(1L);
         document.setCustomerId(7L);

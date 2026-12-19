@@ -15,7 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class GetOrderTraceabilityUseCaseTest {
 
     private static final Long CUSTOMER_ID = 7L;
-    private static final LocalDateTime CREATED = LocalDateTime.of(2026, 12, 19, 12, 0);
+    private static final Instant CREATED = Instant.parse("2026-12-19T17:00:00Z");
 
     @Mock
     private IOrderTracePersistencePort orderTracePersistencePort;
@@ -44,7 +44,7 @@ class GetOrderTraceabilityUseCaseTest {
     void getOrderTraceability_ofOwnOrder_returnsChronologicalEntriesWithDurations() {
         when(orderTracePersistencePort.findByOrderId(1L)).thenReturn(List.of(
                 trace(CUSTOMER_ID, null, OrderStatus.PENDING, CREATED),
-                trace(CUSTOMER_ID, OrderStatus.PENDING, OrderStatus.CANCELLED, CREATED.plusMinutes(3))));
+                trace(CUSTOMER_ID, OrderStatus.PENDING, OrderStatus.CANCELLED, CREATED.plus(Duration.ofMinutes(3)))));
 
         List<TraceEntry> entries = getOrderTraceabilityUseCase.getOrderTraceability(1L);
 
@@ -68,7 +68,7 @@ class GetOrderTraceabilityUseCaseTest {
         assertThrows(OrderNotFromCustomerException.class, () -> getOrderTraceabilityUseCase.getOrderTraceability(1L));
     }
 
-    private OrderTrace trace(Long customerId, OrderStatus previous, OrderStatus next, LocalDateTime at) {
+    private OrderTrace trace(Long customerId, OrderStatus previous, OrderStatus next, Instant at) {
         return new OrderTrace("id", 1L, customerId, 10L, null, previous, next, at);
     }
 }

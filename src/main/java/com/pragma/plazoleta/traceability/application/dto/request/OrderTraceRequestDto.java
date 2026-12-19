@@ -4,7 +4,7 @@ import com.pragma.plazoleta.traceability.domain.model.OrderStatus;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record OrderTraceRequestDto(
         @NotNull(message = "El pedido es obligatorio")
@@ -22,6 +22,6 @@ public record OrderTraceRequestDto(
         @NotNull(message = "El estado nuevo es obligatorio")
         OrderStatus newStatus,
         @NotNull(message = "La fecha del cambio es obligatoria")
-        LocalDateTime changedAt
+        Instant changedAt
 ) {
 }

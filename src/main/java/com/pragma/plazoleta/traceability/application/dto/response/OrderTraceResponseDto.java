@@ -1,11 +1,11 @@
 package com.pragma.plazoleta.traceability.application.dto.response;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record OrderTraceResponseDto(
         String previousStatus,
         String newStatus,
-        LocalDateTime changedAt,
+        Instant changedAt,
         Long employeeId,
         String durationInStatus
 ) {

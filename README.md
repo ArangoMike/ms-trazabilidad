@@ -58,6 +58,7 @@ Respuestas: `201` registrado, `200` consulta, `400` datos inválidos, `401` sin 
 - **Trazabilidad propia de cada pedido, no del restaurante:** se guarda `customerId` para que este servicio valide por sí mismo que el pedido es del cliente del token, sin llamar a Plazoleta.
 - **La duración se calcula al consultar:** es la diferencia entre un cambio y el siguiente. No se guarda, así no hay datos derivados que se desincronicen.
 - **Fecha del cambio enviada por Plazoleta:** es la hora real del cambio en el sistema que lo hizo, no la hora en que llegó la petición.
+- **`changedAt` es un `Instant` (UTC):** un punto exacto en el tiempo, sin depender de la zona horaria del servidor. Las duraciones salen correctas aunque haya cambios de horario, y el JSON viaja como `"2026-12-19T17:00:00Z"`; quien lo muestra lo convierte a la hora local.
 - **Limitación conocida:** `POST /api/v1/traces` confía en el token del usuario que reenvía Plazoleta. Con autenticación entre servicios (client credentials) solo Plazoleta podría registrar trazas.
 
 ## Flujo de trabajo
