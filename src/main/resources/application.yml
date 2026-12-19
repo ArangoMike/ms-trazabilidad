@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: ms-trazabilidad
+  config:
+    import: optional:file:.env[.properties]
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  mongodb:
+    uri: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DATABASE:trazabilidad}?authSource=admin
+  data:
+    mongodb:
+      auto-index-creation: true
+
+server:
+  port: 8084
+
+app:
+  description: "Microservicio de trazabilidad de pedidos - Plazoleta de comidas"
+  version: "1.0.0"
+  security:
+    jwt:
+      issuer: ms-plazoleta-users
+      public-key: ${JWT_PUBLIC_KEY_LOCATION:file:keys/public.pem}
