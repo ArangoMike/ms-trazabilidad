@@ -2,6 +2,7 @@ package com.pragma.plazoleta.traceability.infrastructure.input.rest;
 
 import com.pragma.plazoleta.traceability.application.dto.request.OrderTraceRequestDto;
 import com.pragma.plazoleta.traceability.application.dto.response.OrderTraceResponseDto;
+import com.pragma.plazoleta.traceability.application.dto.response.RestaurantEfficiencyResponseDto;
 import com.pragma.plazoleta.traceability.application.handler.IOrderTraceHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -55,5 +56,22 @@ public class OrderTraceRestController {
     @GetMapping("/orders/{orderId}")
     public ResponseEntity<List<OrderTraceResponseDto>> getOrderTraceability(@PathVariable Long orderId) {
         return ResponseEntity.ok(orderTraceHandler.getOrderTraceability(orderId));
+    }
+
+    @Operation(summary = "Consultar la eficiencia de los pedidos de un restaurante",
+            description = "Solo el PROPIETARIO del restaurante (se toma del token). Solo cuenta pedidos "
+                    + "entregados. Devuelve cada pedido con su tiempo desde que se creó (pendiente) hasta que se "
+                    + "entregó, del más reciente al más antiguo, y un ranking de empleados por tiempo medio de "
+                    + "atención, de menor a mayor. A cada pedido se le cuenta al empleado que lo asignó. Tiempos "
+                    + "en ISO-8601 (PT25M).")
+    @ApiResponse(responseCode = "200",
+            description = "Pedidos entregados y ranking de empleados (listas vacías si no hay)")
+    @ApiResponse(responseCode = "400", description = "Id de restaurante inválido", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Token ausente, inválido o expirado", content = @Content)
+    @ApiResponse(responseCode = "403", description = "No es propietario o el restaurante es de otro propietario",
+            content = @Content)
+    @GetMapping("/restaurants/{restaurantId}/efficiency")
+    public ResponseEntity<RestaurantEfficiencyResponseDto> getRestaurantEfficiency(@PathVariable Long restaurantId) {
+        return ResponseEntity.ok(orderTraceHandler.getRestaurantEfficiency(restaurantId));
     }
 }

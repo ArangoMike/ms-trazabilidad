@@ -1,8 +1,10 @@
 package com.pragma.plazoleta.traceability.infrastructure.exceptionhandler;
 
+import com.pragma.plazoleta.traceability.domain.exception.DomainException;
 import com.pragma.plazoleta.traceability.domain.exception.InvalidOrderTraceException;
 import com.pragma.plazoleta.traceability.domain.exception.OrderNotFromCustomerException;
 import com.pragma.plazoleta.traceability.domain.exception.OrderTraceNotFoundException;
+import com.pragma.plazoleta.traceability.domain.exception.RestaurantNotFromOwnerException;
 import com.pragma.plazoleta.traceability.infrastructure.exception.UnauthenticatedUserException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,8 +63,8 @@ public class ControllerAdvisor {
                 .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
 
-    @ExceptionHandler(OrderNotFromCustomerException.class)
-    public ResponseEntity<Map<String, String>> handleForbidden(OrderNotFromCustomerException ex) {
+    @ExceptionHandler({OrderNotFromCustomerException.class, RestaurantNotFromOwnerException.class})
+    public ResponseEntity<Map<String, String>> handleForbidden(DomainException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
