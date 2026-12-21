@@ -69,6 +69,6 @@ class GetOrderTraceabilityUseCaseTest {
     }
 
     private OrderTrace trace(Long customerId, OrderStatus previous, OrderStatus next, Instant at) {
-        return new OrderTrace("id", 1L, customerId, 10L, null, previous, next, at);
+        return new OrderTrace("id", 1L, customerId, 10L, 2L, null, previous, next, at);
     }
 }

@@ -9,6 +9,7 @@ public record OrderTrace(
         Long orderId,
         Long customerId,
         Long restaurantId,
+        Long ownerId,
         Long employeeId,
         OrderStatus previousStatus,
         OrderStatus newStatus,

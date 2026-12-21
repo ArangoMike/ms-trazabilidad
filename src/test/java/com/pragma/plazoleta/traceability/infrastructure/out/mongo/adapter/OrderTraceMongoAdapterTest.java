@@ -16,6 +16,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,14 +46,16 @@ class OrderTraceMongoAdapterTest {
             return document;
         });
 
-        OrderTrace saved = adapter.save(new OrderTrace(null, 1L, 7L, 10L, 15L,
+        OrderTrace saved = adapter.save(new OrderTrace(null, 1L, 7L, 10L, 2L, 15L,
                 OrderStatus.PENDING, OrderStatus.IN_PREPARATION, AT));
 
         ArgumentCaptor<OrderTraceDocument> captor = ArgumentCaptor.forClass(OrderTraceDocument.class);
         verify(orderTraceRepository).save(captor.capture());
         assertEquals(OrderStatus.PENDING, captor.getValue().getPreviousStatus());
         assertEquals(15L, captor.getValue().getEmployeeId());
-        assertEquals(new OrderTrace("abc", 1L, 7L, 10L, 15L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION, AT), saved);
+        assertEquals(2L, captor.getValue().getOwnerId());
+        assertEquals(new OrderTrace("abc", 1L, 7L, 10L, 2L, 15L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION, AT),
+                saved);
     }
 
     @Test
@@ -63,6 +67,36 @@ class OrderTraceMongoAdapterTest {
         List<OrderTrace> traces = adapter.findByOrderId(1L);
 
         assertEquals(List.of(OrderStatus.PENDING, OrderStatus.CANCELLED),
+                traces.stream().map(OrderTrace::newStatus).toList());
+    }
+
+    @Test
+    void findCurrentOwnerIdOfRestaurant_returnsTheOwnerOfTheLatestTraceThatHasOne() {
+        OrderTraceDocument latest = document(OrderStatus.DELIVERED, AT);
+        latest.setOwnerId(2L);
+        when(orderTraceRepository.findFirstByRestaurantIdAndOwnerIdNotNullOrderByChangedAtDesc(10L))
+                .thenReturn(Optional.of(latest));
+
+        assertEquals(Optional.of(2L), adapter.findCurrentOwnerIdOfRestaurant(10L));
+    }
+
+    @Test
+    void findCurrentOwnerIdOfRestaurant_withoutTraces_returnsEmpty() {
+        when(orderTraceRepository.findFirstByRestaurantIdAndOwnerIdNotNullOrderByChangedAtDesc(10L))
+                .thenReturn(Optional.empty());
+
+        assertEquals(Optional.empty(), adapter.findCurrentOwnerIdOfRestaurant(10L));
+    }
+
+    @Test
+    void findByRestaurantIdAndStatusIn_mapsTheDocumentsOfTheRestaurant() {
+        Set<OrderStatus> statuses = Set.of(OrderStatus.PENDING, OrderStatus.DELIVERED);
+        when(orderTraceRepository.findByRestaurantIdAndNewStatusIn(10L, statuses))
+                .thenReturn(List.of(document(OrderStatus.PENDING, AT), document(OrderStatus.DELIVERED, AT)));
+
+        List<OrderTrace> traces = adapter.findByRestaurantIdAndStatusIn(10L, statuses);
+
+        assertEquals(List.of(OrderStatus.PENDING, OrderStatus.DELIVERED),
                 traces.stream().map(OrderTrace::newStatus).toList());
     }
 
