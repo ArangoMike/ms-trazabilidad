@@ -16,6 +16,9 @@ public record OrderTraceRequestDto(
         @NotNull(message = "El restaurante es obligatorio")
         @Positive(message = "El restaurante debe ser un id válido")
         Long restaurantId,
+        @NotNull(message = "El propietario es obligatorio")
+        @Positive(message = "El propietario debe ser un id válido")
+        Long ownerId,
         @Positive(message = "El empleado debe ser un id válido")
         Long employeeId,
         OrderStatus previousStatus,

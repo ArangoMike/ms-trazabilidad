@@ -22,11 +22,13 @@ class OrderTimelineTest {
         OrderTrace delivered = trace(OrderStatus.READY, OrderStatus.DELIVERED, CREATED.plus(Duration.ofMinutes(40)));
         OrderTrace pending = trace(null, OrderStatus.PENDING, CREATED);
         OrderTrace ready = trace(OrderStatus.IN_PREPARATION, OrderStatus.READY, CREATED.plus(Duration.ofMinutes(30)));
-        OrderTrace inPreparation = trace(OrderStatus.PENDING, OrderStatus.IN_PREPARATION, CREATED.plus(Duration.ofMinutes(5)));
+        OrderTrace inPreparation = trace(OrderStatus.PENDING, OrderStatus.IN_PREPARATION,
+                CREATED.plus(Duration.ofMinutes(5)));
 
         List<TraceEntry> entries = OrderTimeline.from(List.of(delivered, pending, ready, inPreparation));
 
-        assertEquals(List.of(pending, inPreparation, ready, delivered), entries.stream().map(TraceEntry::trace).toList());
+        assertEquals(List.of(pending, inPreparation, ready, delivered),
+                entries.stream().map(TraceEntry::trace).toList());
         assertEquals(Duration.ofMinutes(5), entries.get(0).durationInStatus());
         assertEquals(Duration.ofMinutes(25), entries.get(1).durationInStatus());
         assertEquals(Duration.ofMinutes(10), entries.get(2).durationInStatus());
@@ -41,11 +43,11 @@ class OrderTimelineTest {
     @Test
     void orderTrace_withoutRequiredData_throwsInvalidOrderTrace() {
         assertThrows(InvalidOrderTraceException.class,
-                () -> new OrderTrace(null, null, 7L, 10L, null, null, OrderStatus.PENDING, CREATED));
+                () -> new OrderTrace(null, null, 7L, 10L, 2L, null, null, OrderStatus.PENDING, CREATED));
         assertThrows(InvalidOrderTraceException.class,
-                () -> new OrderTrace(null, 1L, 7L, 10L, null, null, null, CREATED));
+                () -> new OrderTrace(null, 1L, 7L, 10L, 2L, null, null, null, CREATED));
         assertThrows(InvalidOrderTraceException.class,
-                () -> new OrderTrace(null, 1L, 7L, 10L, null, null, OrderStatus.PENDING, null));
+                () -> new OrderTrace(null, 1L, 7L, 10L, 2L, null, null, OrderStatus.PENDING, null));
     }
 
     @Test
@@ -57,6 +59,6 @@ class OrderTimelineTest {
     }
 
     private OrderTrace trace(OrderStatus previous, OrderStatus next, Instant at) {
-        return new OrderTrace(null, 1L, 7L, 10L, 15L, previous, next, at);
+        return new OrderTrace(null, 1L, 7L, 10L, 2L, 15L, previous, next, at);
     }
 }
